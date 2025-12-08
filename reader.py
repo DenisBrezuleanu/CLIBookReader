@@ -19,6 +19,7 @@ def imparte_in_linii(text, max_chars):
             if len(cuv) <= max_chars:
                 linie_curenta = cuv
             else:
+                # cuvant mai lung decat linia, il taiem simplu
                 linii.append(cuv[:max_chars])
         else:
             # daca incape cu spatiu
@@ -60,10 +61,27 @@ def afiseaza_pagina(pagina_linii, nr_pagina, total_pagini):
 
 def main():
     if len(sys.argv) < 2:
-        print("Utilizare: python reader_v1.py <fisier_text>")
+        print("Utilizare: python reader_v1.py <fisier_text> [linii_pe_pagina] [caractere_pe_linie]")
         return
 
     cale_fisier = sys.argv[1]
+
+    # valori default
+    max_linii = MAX_LINES_PER_PAGE
+    max_chars = MAX_CHARS_PER_LINE
+
+    if len(sys.argv) >= 3:
+        try:
+            max_linii = int(sys.argv[2])
+        except ValueError:
+            print("Atentie: linii_pe_pagina nu este numar.")
+
+    # nr de carac pe line
+    if len(sys.argv) >= 4:
+        try:
+            max_chars = int(sys.argv[3])
+        except ValueError:
+            print("Atentie: caractere_pe_linie nu este numar.")
 
     try:
         text = incarca_text(cale_fisier)
@@ -74,8 +92,8 @@ def main():
         print("Eroare la citirea fisierului.")
         return
 
-    linii = imparte_in_linii(text, MAX_CHARS_PER_LINE)
-    pagini = imparte_in_pagini(linii, MAX_LINES_PER_PAGE)
+    linii = imparte_in_linii(text, max_chars)
+    pagini = imparte_in_pagini(linii, max_linii)
 
     if not pagini:
         print("Fisierul este gol.")
@@ -88,7 +106,6 @@ def main():
         afiseaza_pagina(pagini[pagina_curenta], pagina_curenta, total_pagini)
 
         if pagina_curenta == total_pagini - 1:
-            # ultima pagina
             print("Ultima pagina. Apasa Enter pentru iesire.")
             input()
             break
